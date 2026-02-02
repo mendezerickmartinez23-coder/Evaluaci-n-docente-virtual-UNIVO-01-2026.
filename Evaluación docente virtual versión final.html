@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Docente Virtual</title>
+    <style>
+        :root {
+            --univo-amarillo: #fbc30b;
+            --univo-azul-oscuro: #0e3f68;
+            --univo-blanco: #ffffff;
+            --success: #10b981;
+        }
+
+        @page { size: letter; margin: 0.5cm; }
+
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background-color: #f4f7f9; 
+            color: #1a202c; 
+            margin: 0; 
+            padding: 10px;
+        }
+
+        .container { max-width: 100%; margin: auto; }
+
+        .card { 
+            background: var(--univo-blanco); 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 10px solid var(--univo-azul-oscuro);
+        }
+
+        .header { text-align: center; margin-bottom: 10px; border-bottom: 2px solid var(--univo-amarillo); padding-bottom: 5px; }
+        .header h1 { color: var(--univo-azul-oscuro); margin: 0; font-size: 24px; text-transform: uppercase; line-height: 1.2; }
+        .header p.institutional { font-size: 12px; color: #4a5568; margin: 5px 0; font-weight: 600; }
+
+        /* Datos Generales Compactos */
+        .info-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 10px; 
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+        .info-item label { font-weight: bold; color: var(--univo-azul-oscuro); display: block; margin-bottom: 2px; }
+        .info-item input { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px; box-sizing: border-box; font-size: 12px; }
+
+        /* Layout de dos columnas - Más ancho para el texto */
+        .questions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        td { border: 1px solid #e2e8f0; padding: 6px 10px; font-size: 12px; vertical-align: middle; line-height: 1.2; }
+        
+        .cat-row { background: var(--univo-azul-oscuro); color: white; font-weight: bold; font-size: 11px; text-transform: uppercase; }
+        
+        .score-col { width: 45px; text-align: right; background: #f8fafc; padding-right: 10px; }
+        
+        .val-input { 
+            width: 38px; 
+            padding: 3px; 
+            text-align: center; 
+            font-weight: bold; 
+            border: 1.5px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 13px;
+            color: var(--univo-azul-oscuro);
+        }
+
+        /* Resumen Visual */
+        .results-section {
+            display: grid;
+            grid-template-columns: 1fr 240px;
+            gap: 15px;
+            margin-top: 5px;
+            align-items: center;
+            border-top: 2px solid #f1f5f9;
+            padding-top: 10px;
+        }
+
+        .bar-group { margin-bottom: 5px; }
+        .bar-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; margin-bottom: 2px; }
+        .bar-bg { background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; }
+        .bar-fill { background: var(--univo-azul-oscuro); height: 100%; width: 0%; transition: width 0.4s ease; }
+
+        .final-badge {
+            background: var(--univo-azul-oscuro);
+            color: white;
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+        }
+        .total-n { font-size: 28px; font-weight: bold; color: var(--univo-amarillo); line-height: 1; }
+        .total-t { font-size: 11px; text-transform: uppercase; font-weight: bold; margin-top: 4px; display: block; }
+
+        /* Comentarios y Firmas */
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .memo-label { font-size: 11px; font-weight: bold; color: var(--univo-azul-oscuro); margin-bottom: 3px; display: block; }
+        textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; font-size: 11px; resize: none; box-sizing: border-box; font-family: inherit; }
+
+        .signatures { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 60px; 
+            margin-top: 25px; 
+            text-align: center; 
+        }
+        .sig-line { border-top: 1.5px solid #333; padding-top: 3px; font-size: 10px; font-weight: bold; color: #333; text-transform: uppercase; }
+
+        .no-print-btn {
+            display: block; width: 100%; padding: 12px; background: var(--success); color: white;
+            border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 15px;
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .card { box-shadow: none; border: none; padding: 0; }
+            .no-print-btn { display: none; }
+            .val-input { border: 1px solid #ddd; background: transparent; }
+            .final-badge { -webkit-print-color-adjust: exact; background-color: #0e3f68 !important; }
+            .bar-fill { -webkit-print-color-adjust: exact; background-color: #0e3f68 !important; }
+            .cat-row { -webkit-print-color-adjust: exact; background-color: #0e3f68 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <div class="header">
+            <h1>Guía de Observación Docente Virtual</h1>
+            <p class="institutional">Universidad de Oriente | Dirección de Calidad Institucional | Evaluación Académica</p>
+            <p style="font-size:10px; color:#666; margin:2px 0;">Ciclo Académico 01-2026</p>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-item"><label>Docente Evaluado:</label><input type="text"></div>
+            <div class="info-item"><label>Asignatura:</label><input type="text"></div>
+            <div class="info-item"><label>Grupo de Clase:</label><input type="text"></div>
+            <div class="info-item"><label>Observador:</label><input type="text"></div>
+            <div class="info-item"><label>Fecha:</label><input type="date"></div>
+            <div class="info-item"><label>Semana Evaluada:</label><input type="text"></div>
+        </div>
+
+        <div class="questions-grid">
+            <div>
+                <table>
+                    <tr class="cat-row"><td colspan="2">1. IDENTIDAD INSTITUCIONAL Y ESTRUCTURA</td></tr>
+                    <tr><td>Usa paleta de colores y logotipo oficial en página de inicio y recursos.</td><td class="score-col"><input type="number" class="val-input c1" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Página de inicio contiene bienvenida, enlaces a módulos y soporte técnico.</td><td class="score-col"><input type="number" class="val-input c1" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Organización clara del curso a través de la herramienta Módulos.</td><td class="score-col"><input type="number" class="val-input c1" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Syllabus oficial cargado, socializado y accesible para el estudiante.</td><td class="score-col"><input type="number" class="val-input c1" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Visión, misión y valores de la Universidad visibles en el aula.</td><td class="score-col"><input type="number" class="val-input c1" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Funcionalidad: PDF, videos y enlaces funcionan correctamente y a tiempo.</td><td class="score-col"><input type="number" class="val-input c1" value="0" min="0" max="4"></td></tr>
+                    
+                    <tr class="cat-row"><td colspan="2">2. CALIDAD DE ENSEÑANZA Y MATERIAL</td></tr>
+                    <tr><td>Materiales (lecturas, videos) con tratamiento técnico actualizado.</td><td class="score-col"><input type="number" class="val-input c2" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Presentaciones de 10-20 láminas, máx. 7 líneas y enfoque en ideas clave.</td><td class="score-col"><input type="number" class="val-input c2" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Respeto a propiedad intelectual y citación correcta en recursos cargados.</td><td class="score-col"><input type="number" class="val-input c2" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Dinamismo: usa recursos interactivos (gamificación, multimedia, H5P).</td><td class="score-col"><input type="number" class="val-input c2" value="0" min="0" max="4"></td></tr>
+                </table>
+            </div>
+
+            <div>
+                <table>
+                    <tr class="cat-row"><td colspan="2">3. EVALUACIÓN Y RETROALIMENTACIÓN</td></tr>
+                    <tr><td>Actividades evaluativas con rúbricas institucionales configuradas.</td><td class="score-col"><input type="number" class="val-input c3" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Correspondencia total entre fechas, evaluaciones y lo planificado.</td><td class="score-col"><input type="number" class="val-input c3" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Retroalimentación cualitativa: registra comentarios orientadores en notas.</td><td class="score-col"><input type="number" class="val-input c3" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Coherencia lógica entre competencia, actividad y criterios de evaluación.</td><td class="score-col"><input type="number" class="val-input c3" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Propone actividades de autoevaluación para reflexionar sobre el aprendizaje.</td><td class="score-col"><input type="number" class="val-input c3" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Retos reales: las actividades simulan problemas del mundo laboral.</td><td class="score-col"><input type="number" class="val-input c3" value="0" min="0" max="4"></td></tr>
+
+                    <tr class="cat-row"><td colspan="2">4. COMUNICACIÓN Y GESTIÓN</td></tr>
+                    <tr><td>Lenguaje académico formal, respetuoso e inclusivo en foros y anuncios.</td><td class="score-col"><input type="number" class="val-input c4" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Oportunidad: las notas se publican según el cronograma institucional.</td><td class="score-col"><input type="number" class="val-input c4" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Notifica fechas y criterios de parciales con al menos 7 días de antelación.</td><td class="score-col"><input type="number" class="val-input c4" value="0" min="0" max="4"></td></tr>
+                    <tr><td>Usa herramientas digitales (foros, wikis) para fomentar colaboración.</td><td class="score-col"><input type="number" class="val-input c4" value="0" min="0" max="4"></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <div>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Identidad y Estructura</span><span id="p1">0%</span></div>
+                    <div class="bar-bg"><div id="b1" class="bar-fill"></div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Calidad de Enseñanza</span><span id="p2">0%</span></div>
+                    <div class="bar-bg"><div id="b2" class="bar-fill"></div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Evaluación y Feedback</span><span id="p3">0%</span></div>
+                    <div class="bar-bg"><div id="b3" class="bar-fill"></div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Comunicación y Gestión</span><span id="p4">0%</span></div>
+                    <div class="bar-bg"><div id="b4" class="bar-fill"></div></div>
+                </div>
+            </div>
+            <div class="final-badge">
+                <span class="total-n" id="totalScore">0/80</span>
+                <span class="total-t" id="statusText">SIN CALIFICAR</span>
+            </div>
+        </div>
+
+        <div class="footer-grid">
+            <div>
+                <label class="memo-label">HALLAZGOS ESPECÍFICOS (Coordinador):</label>
+                <textarea rows="2" placeholder="Detalle hallazgos sobre coherencia pedagógica..."></textarea>
+            </div>
+            <div>
+                <label class="memo-label">COMPROMISOS DE MEJORA Y SEGUIMIENTO:</label>
+                <textarea rows="2" placeholder="Acciones por corregir y fechas..."></textarea>
+            </div>
+        </div>
+
+        <div class="signatures">
+            <div class="sig-line">PROFESIONAL OBSERVADOR</div>
+            <div class="sig-line">DOCENTE OBSERVADO</div>
+        </div>
+
+        <button class="no-print-btn" onclick="window.print()">GENERAR REPORTE</button>
+    </div>
+</div>
+
+<script>
+    const allInputs = document.querySelectorAll('.val-input');
+    
+    function calculate() {
+        let totals = [0, 0, 0, 0];
+        const counts = [6, 4, 6, 4]; 
+        
+        for(let i=1; i<=4; i++) {
+            let blockScore = 0;
+            document.querySelectorAll('.c' + i).forEach(input => {
+                let v = parseInt(input.value) || 0;
+                if(v > 4) v = 4;
+                if(v < 0) v = 0;
+                blockScore += v;
+            });
+            
+            let maxBlock = counts[i-1] * 4;
+            let percent = (blockScore / maxBlock) * 100;
+            
+            document.getElementById('p' + i).innerText = Math.round(percent) + "%";
+            document.getElementById('b' + i).style.width = percent + "%";
+            totals[i-1] = blockScore;
+        }
+        
+        let final = totals.reduce((a, b) => a + b, 0);
+        document.getElementById('totalScore').innerText = final + " / 80";
+        
+        const status = document.getElementById('statusText');
+        if (final === 0) status.innerText = "SIN CALIFICAR";
+        else if (final >= 72) status.innerText = "SOBRESALIENTE";
+        else if (final >= 60) status.innerText = "COMPETENTE";
+        else if (final >= 48) status.innerText = "EN MEJORA";
+        else status.innerText = "REQUIERE APOYO";
+    }
+
+    allInputs.forEach(input => input.addEventListener('input', calculate));
+</script>
+
+</body>
+</html>
